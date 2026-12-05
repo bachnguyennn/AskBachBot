@@ -11,6 +11,11 @@ IDs no longer existed (research.txt now has chunks 0-3, while v1 labelled chunks
 and 6). The v2 labels apply the same rule to the current chunks and were written
 before the v2 eval was run. The questions are unchanged.
 
+Labels v3 (2026-12-05). Adding the TERRA manuscript section to research.txt split it
+into chunks 0-4: the quick-facts chunk moved from 3 to 4, and the new chunk 1 covers the
+manuscript and the thesis work. Every research.txt chunk is about the thesis, so all five
+are relevant under the same rule. No other labels changed.
+
 Labels are tied to chunk IDs from `chunk_document(max_chars=1200)`.
 tests/test_benchmark.py fails if a label points at a chunk that no longer exists.
 """
@@ -27,6 +32,7 @@ CLOUD = {
 }
 RESEARCH = {
     ("research.txt", 0), ("research.txt", 1), ("research.txt", 2), ("research.txt", 3),
+    ("research.txt", 4),
     ("about.txt", 0), ("about.txt", 1), ("education.txt", 1),
     ("project_cpg_cascadedvit.txt", 0),
 }

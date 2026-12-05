@@ -17,7 +17,7 @@ Outside of school and work, Bach loves reading books and watching football (socc
 
 EXPERIENCE SUMMARY (MOST RECENT FIRST)
 
-- Undergraduate Thesis Researcher, Visual Computing Lab, Ontario Tech University (Sep 2026 – present): researching continual learning for CascadedViT, the lab's lightweight vision transformer, to reduce catastrophic forgetting while keeping the model efficient (ongoing, results not yet public). See research.txt.
+- Undergraduate Thesis Researcher, Visual Computing Lab, Ontario Tech University (Sep 2026 – present): researching continual learning for CascadedViT, the lab's lightweight vision transformer, to reduce catastrophic forgetting while keeping the model efficient. Second author on TERRA, a continual learning paper submitted to CVPR 2027; ran oracle-routing experiments on SEMA. Results not yet public. See research.txt.
 - Teaching Assistant, MATH-0900U Preparatory Mathematics for Engineers, Ontario Tech University (Sep 2026 – present). See education.txt.
 - Events Coordinator, Ontario Tech Computer Science Club (Sep 2025 – present): co-organizes an annual hackathon with 250+ participants. See education.txt.
 - IT Intern, Canadian Mental Health Association, Oshawa (May – Aug 2025): Power Apps / Power Automate booking automation that saved 5+ staff hours per week; IT support for 100+ staff. See cmha.txt.
@@ -28,12 +28,13 @@ EXPERIENCE SUMMARY (MOST RECENT FIRST)
 
 TECHNICAL SKILLS
 
-Programming languages Bach uses: Python, SQL, TypeScript, Java, C++, Bash
+Programming languages Bach uses: Python, SQL, TypeScript, Swift, Java, C++, Bash
+Apps and web: React, Next.js, Vite, SwiftUI, Core Motion (AirPods motion data), Vitest, Playwright
 Machine learning and deep learning: PyTorch, scikit-learn, XGBoost, LightGBM, SHAP, Optuna, vision transformers, CNNs (ResNet, EfficientNet), LSTM, time-series forecasting, continual learning
 Data analysis: pandas, NumPy, SciPy, Matplotlib, Seaborn, Folium, Jupyter, Microsoft Excel, Power Query
 Data engineering: ETL pipelines, Apache Airflow, Docker, web scraping (BeautifulSoup)
 Cloud and Microsoft platform: Microsoft Azure, IBM Cloud, SharePoint, Power Apps, Power Automate
-Databases: MySQL, SQLite, IBM DB2
+Databases: PostgreSQL (Supabase), Azure Cosmos DB, MySQL, SQLite, IBM DB2
 Developer tools: Git, Visual Studio, Jupyter
 Operating systems: Windows, macOS, Linux, IBM mainframe (z/OS)
 Certifications: Microsoft Office Specialist (Word); IBM Python for Data Engineering; IBM Z Xplore – Concept Batch (z/OS, JCL, COBOL)

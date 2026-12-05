@@ -12,7 +12,20 @@ OVERVIEW
 
 Bach Nguyen is doing undergraduate thesis research on continual learning in the Visual Computing Lab at Ontario Tech University, supervised by Dr. Faisal Qureshi. Bach is studying how CascadedViT, a lightweight vision transformer from the lab, can keep learning new tasks without catastrophically forgetting the old ones, while keeping the model efficient.
 
-This work is ongoing. Bach has not made the methods or results public yet and will share more on the research page once they are ready to be made public.
+This work is ongoing. Bach is second author on a manuscript that is under review, and results stay private until it is published.
+
+
+MANUSCRIPT UNDER REVIEW: TERRA
+
+S. Sivakumar, B. Nguyen, F. Z. Qureshi. "Not Just When and Where, but What: Type-Selective Adapter Expansion for Continual Learning." Submitted to CVPR 2027.
+The paper introduces TERRA, a rehearsal-free continual learning method (it does not store past examples). TERRA grows new feed-forward or attention adapters on a frozen ViT-B/16 backbone and chooses which type of adapter to add at each growth site. Bach is the second author. Results are not public while the paper is under review.
+
+
+WHAT BACH HAS DONE IN THE THESIS
+
+- Implemented a 10M-parameter CascadedViT variant under CPG (Compacting, Picking, and Growing), a mask-based continual learning method designed for convolutional networks.
+- Designed and ran oracle-routing experiments in PyTorch to measure how far SEMA's learned router falls short of perfect task routing, and tested alternative routing mechanisms. SEMA (Self-Expansion with Mixture of Adapters) adds adapter modules as experts to a pre-trained model and uses a router to choose between them.
+- Second author on the TERRA manuscript submitted to CVPR 2027.
 
 
 THE PROBLEM: CATASTROPHIC FORGETTING
@@ -41,5 +54,6 @@ QUICK FACTS (FOR COMMON QUESTIONS)
 - What is Bach's research about? Continual learning for CascadedViT, the lab's lightweight vision transformer, so it can learn new tasks without forgetting old ones while staying efficient.
 - Who supervises Bach? Dr. Faisal Qureshi, Visual Computing Lab, Ontario Tech University.
 - When did the thesis start? September 2026; it is ongoing.
-- Are there results yet? The work is ongoing and results are not public yet; Bach will share more on the research page when it is ready.
+- Are there results yet? Results are not public yet. Bach is second author on TERRA, a continual learning paper submitted to CVPR 2027, and results stay private until it is published.
+- Does Bach have publications? One manuscript is under review: TERRA (Sivakumar, Nguyen, Qureshi), submitted to CVPR 2027. It has not been accepted yet.
 - Related personal research project: "Nested Learning Architecture" (see projects.txt).

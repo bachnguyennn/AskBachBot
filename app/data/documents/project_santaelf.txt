@@ -1,0 +1,32 @@
+SANTAELF SECRET SANTA WEB APP PROJECT — BACH NGUYEN
+
+SANTAELF PROJECT: OVERVIEW
+Year: 2026 (November to December). Domain: full-stack web apps / privacy and security. Tools: TypeScript, Next.js (App Router), React, PostgreSQL (Supabase in production, PGlite locally and in tests), Tailwind CSS, Zod, React Email with Resend or Gmail, Vitest, Playwright, Vercel, GitHub Actions. GitHub: github.com/bachnguyennn/Santa-s-Elfs. Live app: santa-s-elfs.vercel.app. Write-up: bachnguyennn.github.io/projects/santaelf.
+SantaElf is a free Secret Santa web app for groups of 3 to 20 people, built solo by Bach. The organizer sets a budget, signup deadline and exchange date and shares an invite link. People join with a name and email and fill in a wishlist. After the draw, each person opens an animated Christmas card that shows who they are buying for, and Santas can chat with their recipient under a secret Christmas alias such as Rudolph or Northstar. Nobody needs an account: access comes from private links sent by email.
+
+SANTAELF PROJECT: THE PROBLEM
+A Secret Santa app holds the data people most want kept secret: who drew whom, and who is behind each anonymous message. Accountless access makes signing up easy but means links must work as credentials. The draw must respect exclusions (people who should not draw each other) and must never run twice, even if the organizer double-clicks or a scheduled draw fires at the same moment.
+
+SANTAELF PROJECT: ARCHITECTURE
+SantaElf is one Next.js app on one PostgreSQL database. Pages and API routes call services that talk to Postgres. A GitHub Actions cron calls an authenticated tick endpoint that runs scheduled draws, sends queued emails, and deletes expired groups. Postgres also acts as the email queue and the rate limiter, so there is no Redis or separate job service.
+
+SANTAELF PROJECT: IMPLEMENTATION DECISIONS
+- Links as credentials: each private link carries a random 256-bit token stored only as a SHA-256 hash, scoped to one role, group and person, expiring after 180 days and revocable. The link swaps the token for an httpOnly cookie and redirects to a clean URL.
+- One atomic draw: manual and scheduled draws go through a single transaction that locks the group row, so repeated or concurrent requests are idempotent. Assignments, aliases and notification emails are written in the same commit.
+- Feasibility check: a bipartite matching check confirms a valid assignment exists under the exclusions before a random draw is made.
+- Rules enforced by the database: triggers and constraints cap groups at 20, lock membership after the draw, prevent self-assignment, and make assignments unchangeable, even under concurrent joins.
+- Anonymity in the data model: a message stores whether the Santa or the recipient sent it, never the sender's id. Tests check that the Santa's name, email and id never appear in responses the recipient receives.
+- Durable email queue: emails are queued in the same transaction as the change that causes them, retried with backoff, and capped per day. A failed email never affects the draw.
+- Data retention: each group is deleted automatically 60 days after the exchange date.
+
+SANTAELF PROJECT: TESTING
+Unit and integration tests in Vitest run against a real migrated Postgres (PGlite locally; CI also runs them against a Postgres server to test row locking under concurrency). Playwright end-to-end tests cover a full exchange, anonymity, capacity, exclusions, scheduled draws, the emergency reveal, accessibility and mobile layouts. After each production deploy, a read-only deployment check probes the live site's security headers, cron authentication, and that private APIs refuse anonymous requests.
+
+SANTAELF PROJECT: LIMITATIONS
+In a small group people can sometimes guess their Santa from writing style, timing or the gift. Emails are not verified at signup, so organizer approval, rate limits and a welcome email to the real address reduce impersonation risk. The free email tier limits sending to about 100 emails a day.
+
+SANTAELF PROJECT: QUICK FACTS (FOR COMMON QUESTIONS)
+- Does Bach have full-stack web experience? Yes. SantaElf is a deployed Next.js and PostgreSQL app with an email queue, scheduled jobs, and end-to-end tests.
+- Is SantaElf free? Yes, and nobody needs an account.
+- How does SantaElf keep Santas anonymous? Messages never store the sender's id, recipients only see the Santa's alias, and tests check that no response leaks the Santa's identity.
+- What did Bach learn from SantaElf? Putting rules in the database (locks, triggers, constraints) is simpler than guaranteeing them in application code once requests can race, and writing down who may see each piece of data first makes the API design straightforward.

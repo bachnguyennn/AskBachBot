@@ -1,0 +1,41 @@
+ALIGN AIRPODS POSTURE APP PROJECT — BACH NGUYEN
+
+ALIGN PROJECT: OVERVIEW
+Year: 2026 (October to December). Domain: mobile apps / iOS / sensor data / wellness. Tools: Swift, SwiftUI, Core Motion, SwiftData, Java (reference algorithm and evaluation), React and Vite (demo website), GitHub Actions. GitHub: github.com/bachnguyennn/Align. Demo website: bachnguyennn.github.io/Align. Write-up: bachnguyennn.github.io/projects/align.
+Align is an iPhone app that uses AirPods head-motion data to notice when the user's head stays tilted forward, back, or to one side for 30 seconds, and then sends one gentle reminder to reset. Everything runs on the phone. Bach is the lead developer; two contributors helped with the demo website and documentation. Align is a wellness tool, not a medical device: it measures head tilt (rotation), not forward head posture (the head sliding forward).
+
+ALIGN PROJECT: THE PROBLEM
+Most posture apps need extra hardware or use the phone's camera. AirPods Pro, AirPods Max and AirPods (3rd generation or later) already report head orientation to the iPhone through Core Motion, but the data is noisy, earbuds sit differently in every ear, and people glance down at their phone constantly. The hard part is telling a held slouch apart from normal movement, so the app reminds the user when it matters and stays quiet otherwise.
+
+ALIGN PROJECT: ARCHITECTURE AND HOW DETECTION WORKS
+Pipeline: AirPods motion through Core Motion (about 25 Hz) -> gap check -> smoothing of the head-frame gravity vector (0.5 s time constant) -> comparison with the user's calibrated neutral posture -> forward and sideways tilt in degrees -> state machine (neutral, deviating, sustained tilt after 30 seconds) -> one local notification, then a 5-minute cooldown.
+- Swift package: shared types, the posture-detection pipeline and the sensor layer, with its own unit tests that run on a Mac or Linux.
+- SwiftUI app: live view, calibration, history charts, settings, and a diagnostics screen. Sessions and tilt episodes are stored in SwiftData on the phone.
+- Java reference implementation: the pipeline, a synthetic motion generator, and the evaluation. It is the executable specification that the Swift code mirrors.
+- Demo website: React page with a JavaScript port of the pipeline, so anyone can see how detection behaves without AirPods.
+
+ALIGN PROJECT: IMPLEMENTATION DECISIONS
+- Shared fixtures across three languages: the Java tools generate replayable motion files with the expected output inside each one, and the Swift tests, Java tests and JavaScript port all replay the same files, so the versions cannot drift apart without CI failing.
+- Gravity-based tilt: tilt is the smallest rotation from the calibrated gravity direction to the current one, so turning the head left or right is ignored by design.
+- Hysteresis against flicker: without it, a head held right at the threshold flipped state 55 times in a minute and never reached 30 seconds. A 3-degree band gives exactly one episode for a held posture.
+- Outlier-robust calibration: 10 seconds of neutral posture; it passes when 90% of samples are within 5 degrees of their mean and uses only those, so one fidget does not spoil it. It also rejects a slow slouch during calibration.
+- Guided nod for earbud fit: an earbud rotated 30 degrees in the ear caused a 16-degree forward tilt to be missed 8 times out of 10. After one guided nod the app learns the user's forward axis, and the same tilt was caught 10 out of 10 times at every earbud angle tested.
+- Privacy: raw motion is processed in memory and not stored. The app has no account, no network code and no analytics SDK.
+
+ALIGN PROJECT: EVALUATION RESULTS
+The evaluation uses synthetic motion data (scripted poses plus modelled sway, breathing, small movements, head turns, sensor noise and timing jitter), 20 random seeds per scenario.
+- Gradual forward slouch, sideways tilt, and looking up: 20 of 20 runs got exactly one reminder, about 30.5 seconds after the tilt crossed the threshold.
+- Steady neutral posture with head turns (15 minutes) and repeated brief glances down (about 21 minutes): 0 reminders and 0 false episodes.
+- Holding a 30-degree glance: no reminder up to 29 seconds, a reminder every time from 31 seconds.
+- Calibration succeeded in 20 of 20 runs under 0.5 to 2 degrees of sway.
+First hardware test (31 October 2026, iPhone 17 with AirPods): the sensor axes matched what the code assumed on both axes. The test also found that calibration started while the user was still looking down at the phone, so it failed every time. Bach added a three-second "get ready" countdown in the Java, Swift and JavaScript versions together, with new fixtures to cover it.
+
+ALIGN PROJECT: LIMITATIONS
+Detection thresholds are tuned on synthetic data and not validated on people. Only one iPhone and one pair of AirPods have been tested; sample rate, battery use, disconnects and switching between earbuds are still unverified. Align monitors only while the app is open. It is not on the App Store: users build it with Xcode and install it on their own iPhone.
+
+ALIGN PROJECT: QUICK FACTS (FOR COMMON QUESTIONS)
+- Does Bach have iOS or Swift experience? Yes. Align is an iOS app in Swift and SwiftUI using Core Motion and SwiftData.
+- Which AirPods work with Align? AirPods Pro, AirPods Max, and AirPods (3rd generation or later).
+- Does Align upload motion data? No. Processing happens on the phone and raw motion is not stored.
+- Is Align on the App Store? No. It is built and installed with Xcode.
+- What did Bach learn from Align? Build a simulator early to settle tuning questions with data, keep one reference implementation with shared fixtures across languages, and test on real hardware early.

@@ -169,7 +169,7 @@ Groq API                        (openai/gpt-oss-120b, strict structured output)
 
 ## Request lifecycle: one question, end to end
 
-The trace below follows a real query from the 2026-10-06 evaluation run (33-chunk corpus). On today's 122-chunk corpus the hybrid top 3 for this question is unchanged: cmha c3, cmha c2, about c0.
+The trace below follows a real query from the 2026-10-06 evaluation run (33-chunk corpus). On today's 134-chunk corpus the hybrid top 3 for this question is unchanged: cmha c3, cmha c2, about c0.
 
 ```
 "What did Bach do at CMHA?"
@@ -397,7 +397,7 @@ ANSWER_SCHEMA = {
 |---|---|---|
 | Document | `load_documents` | `{"source": str, "text": str}` |
 | Chunk | `chunk_document` | `{"source": str, "chunk_id": int, "text": str}` |
-| Dense index | Cosmos DB `chunks` container (or `InMemoryDenseIndex`) | 122 × 384-d vectors |
+| Dense index | Cosmos DB `chunks` container (or `InMemoryDenseIndex`) | 134 × 384-d vectors |
 | BM25 index | `HybridRetriever` (built once, `get_retriever()`) | `BM25Okapi` over `list[list[str]]` |
 | Candidates | `HybridRetriever.dense`, `HybridRetriever.lexical` | `list[tuple[chunk, float]]`, length 10 |
 | Fused results | `retrieve_hybrid` | `list[tuple[chunk, float]]`, length 3 |
@@ -420,10 +420,10 @@ ANSWER_SCHEMA = {
 | `blog.txt` | Blog posts | 1 |
 | `cmha.txt` | IT internship at CMHA Durham: overview, data management and reporting, IT support, lessons learned | 4 |
 | `education.txt` | Degree, coursework, certifications, thesis summary, TA role, campus leadership | 4 |
-| `projects.txt` | Index of all projects, Bach's methodology, projects grouped by topic | 5 |
-| `project_*.txt` (14 files) | One detailed document per project: Alpaca options agent, AstroLoc-ML, Benford fraud detection, chest X-ray, CViT-CPG, data engineering ETLs, energy forecasting, FastText, GrammarMe, hospital readmission, MarketGuard, Nested Learning, Quant Research Terminal, xG betting | 84 |
-| `research.txt` | Undergraduate thesis on continual learning for CascadedViT: the problem, why CViT, the research question (ongoing, results not yet public) | 4 |
-| **Total** | **≈ 97.1 KB of text, 22 documents** | **122** |
+| `projects.txt` | Index of all projects, Bach's methodology, projects grouped by topic | 6 |
+| `project_*.txt` (16 files) | One detailed document per project: Align, Alpaca options agent, AstroLoc-ML, Benford fraud detection, chest X-ray, CViT-CPG, data engineering ETLs, energy forecasting, FastText, GrammarMe, hospital readmission, MarketGuard, Nested Learning, Quant Research Terminal, SantaElf, xG betting | 95 |
+| `research.txt` | Undergraduate thesis on continual learning for CascadedViT: the TERRA manuscript under review, work done so far, the problem, why CViT, the research question (results not yet public) | 5 |
+| **Total** | **≈ 107.3 KB of text, 24 documents** | **134** |
 
 ### Authoring conventions
 
@@ -499,7 +499,7 @@ cd app
 uvicorn src.api:app --reload --port 8000
 ```
 
-Startup takes a few seconds while the warm-up loads the model and builds the index; the log shows `warmup ok: 122 chunks in …s`. Then:
+Startup takes a few seconds while the warm-up loads the model and builds the index; the log shows `warmup ok: 134 chunks in …s`. Then:
 
 ```bash
 curl -s http://localhost:8000/
@@ -816,7 +816,11 @@ It measures *question → retriever → top-3 evidence* for Dense, BM25 and Hybr
 
 | Metric | Dense | BM25 | Hybrid |
 |---|---|---|---|
-| **v2: 2026-11-05, 22 documents / 122 chunks** | | | |
+| **v3: 2026-12-05, 24 documents / 134 chunks** | | | |
+| Recall@3 | **10/10** | **10/10** | **10/10** |
+| Precision@3 | 50% (15/30) | **67%** (20/30) | 60% (18/30) |
+| MRR@3 | 0.783 | 0.833 | **0.950** |
+| *v2: 2026-11-05, 22 documents / 122 chunks* | | | |
 | Recall@3 | **10/10** | **10/10** | **10/10** |
 | Precision@3 | 53% (16/30) | **67%** (20/30) | 60% (18/30) |
 | MRR@3 | 0.883 | 0.833 | **0.933** |
@@ -876,6 +880,7 @@ Each step changed **one variable** and was measured before moving on.
 | 12 | Corpus grew to 21 docs / 115 chunks; benchmark re-labelled (v2) | Hybrid still 10/10 recall; precision 70% → 60%, MRR 0.950 → 0.883. Research question still relies on the `about.txt` summary. |
 | 13 | Eval as a CI gate | The offline backend matches Cosmos DB exactly, so CI runs it on every push and fails below the current Hybrid scores. |
 | 14 | Added `project_grammarme.txt` (22 docs / 122 chunks) | The gate failed: "Which coding languages can Bach use?" fell to 9/10 recall, because `about.txt` chunk 2 sat at dense rank 10 and the new chunks pushed it out. Any new document would have done the same. Rewording its skills line to "Programming languages Bach uses:" (and adding TypeScript) restored 10/10 and raised MRR to 0.933. That edit was made after seeing the failing question, so the gain is not a clean improvement measurement. |
+| 15 | Added `project_align.txt` and `project_santaelf.txt`, and a TERRA manuscript section in `research.txt` (24 docs / 134 chunks); labels v3 | The gate first failed on precision (0.567). The new section split `research.txt` into five chunks, so the relevant quick-facts chunk moved from id 3 to id 4 and no longer matched its label. Re-labelling all five `research.txt` chunks under the unchanged rule restored 60% precision. Hybrid MRR rose to 0.950 because "What is Bach researching?" now finds `about.txt` chunk 0 at rank 2 instead of 3. Dense MRR fell to 0.783 as more chunks compete. |
 
 ---
 
@@ -917,7 +922,7 @@ Each step changed **one variable** and was measured before moving on.
 
 | Metric | Observed |
 |---|---|
-| Corpus | 22 documents, 122 chunks, about 97.1 KB |
+| Corpus | 24 documents, 134 chunks, about 107.3 KB |
 | Retrieval latency | Milliseconds |
 | End-to-end latency | 0.4–1.3 s per question, dominated by the Groq call |
 | Peak memory after startup | About 600 MB (measured locally); production allocation is 2 GiB |
